@@ -41,6 +41,11 @@ TurboWarp-Authenticator is designed with this assumption in mind. It treats ever
 4. Start the ```tw_authenticator.py``` python file
 5. Now add any features you need
 
+> [!IMPORTANT]
+> This project stores the comment ids used for authentication so they can't be reused. Here I use MySQL for this storage. If you want to use it without MySQL then replace the functions:
+```def add_comment_id(comment_id):``` and ```def comment_used(comment_id):``` with alternatives that do the same.
+
+
 ## How to add my own verified request:
 1. In tw_authenticator.py add
 ```py
