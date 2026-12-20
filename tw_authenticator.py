@@ -13,6 +13,7 @@ client = cloud.requests()
 verificators = {}
 project = sa.get_project("1366081158") # project to post verification codes in
 password_path = "/home/ubuntu/password.txt" # path to the password for the db
+expire_time = 5 * 60 # seconds
 
 # IMPORTANT:
 # This project stores the comment ids used for authentication so they can't be reused
