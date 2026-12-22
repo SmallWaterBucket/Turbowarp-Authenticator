@@ -17,11 +17,8 @@ password_path = "/home/ubuntu/password.txt" # path to the password for the db
 # IMPORTANT:
 # This project stores the comment ids used for authentication so they can't be reused
 # here I use mysql for this storage.
-# If you want to use it without MySQL then replace the functions:
-# def add_comment_id(comment_id):
-# and
-# def comment_used(comment_id):
-# with alternatives that do the same
+# If you want to use it without MySQL then replace the function add_comment_id(comment_id):
+# with an alternative that does the same
 
 
 
@@ -30,7 +27,8 @@ def ping(): #called when client receives request
     return "pong" #sends back 'pong' to the Scratch project
 
 @client.request
-def authenticate(username, prev_hash):        
+def authenticate(username, prev_hash):
+    username = username.casefold()
     comments = project.comments(limit=100)
     comment = ""
     for loop_comment in comments: # finds the latest comment from a user
@@ -40,7 +38,7 @@ def authenticate(username, prev_hash):
     if comment:
         comment_id = int(comment.id)
 
-        if comment_used(comment_id):
+        if not add_comment_id(comment_id):
             print(f"[{get_time()}] User \"{username}\" tried bypassing  security measures in function \"authenticate\".")
             return "Good try, but this is already fixed."
 
@@ -48,15 +46,11 @@ def authenticate(username, prev_hash):
 
         hash_of_prev_hash = sha_256(prev_hash)
 
-        print(f"prev_hash: {prev_hash}")
-        print(f"hash_of_prev_hash: {hash_of_prev_hash}")
-        print(f"comment: {comment}")
+        #print(f"prev_hash: {prev_hash}")
+        #print(f"hash_of_prev_hash: {hash_of_prev_hash}")
+        #print(f"comment: {comment}")
         
-        if str(hash_of_prev_hash) == str(comment): # checks the hash
-            if not add_comment_id(comment_id):
-                print(f"[{get_time()}] Error in add_comment_id")
-                return "Error|Something went wrong, please contact me in the comments."
-            
+        if str(hash_of_prev_hash) == str(comment): # checks the hash            
             verification_hashes[username] = str(prev_hash)
 
             print(f"[{get_time()}] Authenticated user {username}")
@@ -68,20 +62,22 @@ def authenticate(username, prev_hash):
 def add_comment_id(comment_id):
     db = get_db()
     cursor = db.cursor()
+
     try:
-        cursor.execute("INSERT INTO authentication_comments (id) VALUES (%s)", (comment_id,))
+        cursor.execute(
+            "INSERT INTO authentication_comments (id) VALUES (%s)",
+            (comment_id,)
+        )
         db.commit()
+        return True
+
     except MySQLdb.IntegrityError:
+        db.rollback()
         return False
-    return comment_used(comment_id)
-def comment_used(comment_id):
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT id FROM authentication_comments WHERE id = %s", (comment_id,))
-    res = cursor.fetchone()
-    if not res:
-        return False
-    return True
+
+    finally:
+        cursor.close()
+        db.close()
 
 def verified_request(func):
     @wraps(func)
@@ -94,6 +90,7 @@ def verified_request(func):
     return wrapper
     
 def verify_user(username,prev_hash, function_name):
+    username = username.casefold()
     
     verificator = verification_hashes.get(username)
 
@@ -103,9 +100,9 @@ def verify_user(username,prev_hash, function_name):
 
     hash_of_prev_hash = sha_256(prev_hash)
 
-    print(f"prev_hash: {prev_hash}")
-    print(f"hash_of_prev_hash: {hash_of_prev_hash}")
-    print(f"verificator: {verificator}")
+    #print(f"prev_hash: {prev_hash}")
+    #print(f"hash_of_prev_hash: {hash_of_prev_hash}")
+    #print(f"verificator: {verificator}")
     
     if str(hash_of_prev_hash) == str(verificator):
 
@@ -128,6 +125,9 @@ def get_db():
     return db
 
 def sha_256(input):
+    if len(input) > 64:
+        print(f"[{get_time()}] Somebody is trying to waste resources :(")
+        return 
     return hashlib.sha256(input.encode("utf-8")).hexdigest()
 
 
@@ -137,7 +137,7 @@ def get_time():
 
 
 # Your requests
-@client.request
+@client.request(thread=False) # thread = false is requeired above every verified request even though we do client.start(thread=False)
 @verified_request # include this if you want to check for the legitimacy of the sender of the request
 def test(username, text):  # very simple example for how to use the verified requests
     return f"{str(username)} : {str(text)}"
