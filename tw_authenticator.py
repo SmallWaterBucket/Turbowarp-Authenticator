@@ -120,7 +120,7 @@ def get_db():
     return db
 
 def sha_256(input):
-    return hashlib.sha256(input).hexdigest()
+    return hashlib.sha256(input.encode("utf-8")).hexdigest()
 
 
 def get_time():
