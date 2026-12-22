@@ -47,6 +47,10 @@ def authenticate(username, prev_hash):
         comment = comment.content
 
         hash_of_prev_hash = sha_256(prev_hash)
+
+        print(f"prev_hash: {prev_hash}")
+        print(f"hash_of_prev_hash: {hash_of_prev_hash}")
+        print(f"comment: {comment}")
         
         if str(hash_of_prev_hash) == str(comment): # checks the hash
             if not add_comment_id(comment_id):
