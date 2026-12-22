@@ -102,8 +102,12 @@ def verify_user(username,prev_hash, function_name):
         return "Not authenticated"        
 
     hash_of_prev_hash = sha_256(prev_hash)
+
+    print(f"prev_hash: {prev_hash}")
+    print(f"hash_of_prev_hash: {hash_of_prev_hash}")
+    print(f"comment: {verificator}")
     
-    if str(hash_of_prev_hash) == int(verificator):
+    if str(hash_of_prev_hash) == str(verificator):
 
         verification_hashes[username] = str(prev_hash)
         print(f"[{get_time()}] Verified user \"{username}\" for function: \"{function_name}\"")
