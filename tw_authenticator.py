@@ -57,7 +57,7 @@ def authenticate(username, prev_hash):
                 print(f"[{get_time()}] Error in add_comment_id")
                 return "Error|Something went wrong, please contact me in the comments."
             
-            verification_hashes[username] = str(comment)
+            verification_hashes[username] = str(prev_hash)
 
             print(f"[{get_time()}] Authenticated user {username}")
             return "Authenticated"
@@ -105,7 +105,7 @@ def verify_user(username,prev_hash, function_name):
 
     print(f"prev_hash: {prev_hash}")
     print(f"hash_of_prev_hash: {hash_of_prev_hash}")
-    print(f"comment: {verificator}")
+    print(f"verificator: {verificator}")
     
     if str(hash_of_prev_hash) == str(verificator):
 
